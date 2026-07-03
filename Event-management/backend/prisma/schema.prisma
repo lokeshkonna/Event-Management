@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model Event {
+  id            Int            @id @default(autoincrement())
+  title         String
+  description   String
+  category      String
+  date          DateTime
+  time          String
+  venue         String
+  seats         Int
+  image         String
+  deadline      DateTime
+  organizer     String         @default("Event Management Team")
+  duration      String         @default("2 hours")
+  createdAt     DateTime       @default(now())
+  registrations Registration[]
+}
+
+model Registration {
+  id           Int      @id @default(autoincrement())
+  fullName     String
+  studentId    String
+  email        String
+  phone        String
+  department   String
+  year         String
+  college      String
+  gender       String?
+  eventId      Int
+  event        Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registeredAt DateTime @default(now())
+
+  @@unique([studentId, eventId])
+}
